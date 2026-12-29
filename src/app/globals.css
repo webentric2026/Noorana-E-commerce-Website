@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+/**
+ * House of Nooranaa design tokens (docs/design.md §16, brand board).
+ * Tailwind v4 theme — utilities such as bg-ivory, text-espresso and
+ * font-display are generated from these values.
+ */
+@theme {
+  --color-ivory: #f8f5ef;
+  --color-beige: #e9dfd0;
+  --color-champagne: #d4c1a5;
+  --color-satin-gold: #b99a65;
+  --color-bronze: #79664e;
+  --color-espresso: #302a25;
+
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cormorant-garamond), "Times New Roman", serif;
+
+  --animate-fade-in: fade-in 200ms ease-out both;
+  --animate-fade-out: fade-out 180ms ease-in both;
+  --animate-menu-in: menu-in 200ms ease-out both;
+  --animate-drawer-in-left: drawer-in-left 300ms cubic-bezier(0.32, 0.72, 0, 1)
+    both;
+  --animate-drawer-out-left: drawer-out-left 220ms ease-in both;
+  --animate-drawer-in-right: drawer-in-right 300ms
+    cubic-bezier(0.32, 0.72, 0, 1) both;
+  --animate-drawer-out-right: drawer-out-right 220ms ease-in both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes drawer-in-left {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+  @keyframes drawer-out-left {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes drawer-in-right {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+  @keyframes drawer-out-right {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+}
+
+@layer base {
+  /* No CSS scroll-behavior here: Lenis owns smoothing (and is disabled
+     entirely for reduced-motion visitors, who get native scrolling). */
+  body {
+    @apply bg-ivory font-sans text-espresso antialiased;
+  }
+
+  /* Visible, on-brand keyboard focus everywhere (design.md §11). */
+  :focus-visible {
+    outline: 2px solid var(--color-satin-gold);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-champagne);
+    color: var(--color-espresso);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
