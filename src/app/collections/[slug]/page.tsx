@@ -1,17 +1,24 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SimplePage, EmptyState } from "@/components/SimplePage";
 import { CategoryListing } from "@/components/products/CategoryListing";
+import { FestiveWeddingWear } from "@/components/collections/FestiveWeddingWear";
+import {
+  TierCollectionPage,
+  type TierCollectionSlug,
+} from "@/components/collections/TierCollectionPage";
 import {
   ALL_PRODUCTS_META,
   CATEGORY_META,
   CATEGORY_SLUGS,
-  type ProductCategory,
+  type MainCategory,
 } from "@/data/products";
 import { COLLECTION_BY_SLUG } from "@/lib/navigation";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ subcategory?: string | string[] }>;
 }
 
 export function generateStaticParams() {
@@ -19,11 +26,42 @@ export function generateStaticParams() {
     ...[...COLLECTION_BY_SLUG.keys()].map((slug) => ({ slug })),
     ...CATEGORY_SLUGS.map((slug) => ({ slug })),
     { slug: "all" },
+    { slug: "festive-wedding-wear" },
   ];
 }
 
-function isCategorySlug(slug: string): slug is ProductCategory {
+function isCategorySlug(slug: string): slug is MainCategory {
   return (CATEGORY_SLUGS as string[]).includes(slug);
+}
+
+const TIER_META: Record<
+  TierCollectionSlug,
+  { title: string; description: string }
+> = {
+  festive: {
+    title: "Festive Jewellery | House of Nooranaa",
+    description:
+      "Discover festive jewellery at House of Nooranaa — light to statement pieces for festivals, family functions and special occasions.",
+  },
+  wedding: {
+    title: "Wedding Jewellery | House of Nooranaa",
+    description:
+      "Discover wedding guest and bridesmaid jewellery at House of Nooranaa, from festive favourites to elevated semi-bridal pieces.",
+  },
+  "semi-bridal-bridesmaid": {
+    title: "Semi-Bridal & Bridesmaid Jewellery | House of Nooranaa",
+    description:
+      "Explore semi-bridal and bridesmaid jewellery at House of Nooranaa for engagements, pre-wedding functions and wedding celebrations.",
+  },
+  bridal: {
+    title: "Bridal Jewellery | House of Nooranaa",
+    description:
+      "Discover the Bridal Exclusive elephant choker set with maang tikka at House of Nooranaa, crafted for the bride's most special moments.",
+  },
+};
+
+function isTierSlug(slug: string): slug is TierCollectionSlug {
+  return slug in TIER_META;
 }
 
 export async function generateMetadata({
@@ -31,6 +69,24 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
 
+  if (slug === "festive-wedding-wear") {
+    return {
+      title: {
+        absolute: "Festive & Bridal Jewellery Collection | House of Nooranaa",
+      },
+      description:
+        "Discover festive, semi-bridal and bridal jewellery at House of Nooranaa, featuring distinctive Indian designs for special occasions.",
+      alternates: { canonical: "/collections/festive-wedding-wear" },
+    };
+  }
+  if (isTierSlug(slug)) {
+    const tier = TIER_META[slug];
+    return {
+      title: { absolute: tier.title },
+      description: tier.description,
+      alternates: { canonical: `/collections/${slug}` },
+    };
+  }
   if (slug === "all") {
     return {
       title: { absolute: ALL_PRODUCTS_META.seoTitle },
@@ -51,10 +107,30 @@ export async function generateMetadata({
   return { title: collection?.label ?? "Collection" };
 }
 
-export default async function CollectionPage({ params }: PageProps) {
+async function CollectionContent({ params, searchParams }: PageProps) {
   const { slug } = await params;
 
+  if (slug === "festive-wedding-wear") {
+    return <FestiveWeddingWear />;
+  }
+
+  if (isTierSlug(slug)) {
+    return <TierCollectionPage slug={slug} />;
+  }
+
   if (slug === "all" || isCategorySlug(slug)) {
+    const sp = (await searchParams) ?? {};
+    const rawSubcategory = Array.isArray(sp.subcategory)
+      ? sp.subcategory[0]
+      : sp.subcategory;
+    const validSubcategories = isCategorySlug(slug)
+      ? CATEGORY_META[slug].subcategories.map((s) => s.slug)
+      : [];
+    const initialSubcategory =
+      rawSubcategory && validSubcategories.includes(rawSubcategory)
+        ? rawSubcategory
+        : undefined;
+
     const isAll = slug === "all";
     const meta = isAll ? ALL_PRODUCTS_META : CATEGORY_META[slug];
     const breadcrumbJsonLd = {
@@ -86,7 +162,10 @@ export default async function CollectionPage({ params }: PageProps) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
         />
-        <CategoryListing slug={slug as ProductCategory | "all"} />
+        <CategoryListing
+          slug={slug as MainCategory | "all"}
+          initialSubcategory={initialSubcategory}
+        />
       </>
     );
   }
@@ -103,5 +182,22 @@ export default async function CollectionPage({ params }: PageProps) {
         </p>
       </EmptyState>
     </SimplePage>
+  );
+}
+
+// Cache Components requires runtime data (searchParams) behind Suspense.
+export default function CollectionPage(props: PageProps) {
+  return (
+    <Suspense
+      fallback={
+        <SimplePage eyebrow="Collection" title="Collection">
+          <EmptyState>
+            <p>Loading…</p>
+          </EmptyState>
+        </SimplePage>
+      }
+    >
+      <CollectionContent {...props} />
+    </Suspense>
   );
 }

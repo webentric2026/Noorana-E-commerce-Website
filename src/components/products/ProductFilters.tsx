@@ -6,6 +6,8 @@ import { formatINR } from "@/data/products";
 
 export interface ProductFilterState {
   categories: string[];
+  subcategories: string[];
+  occasions: string[];
   styles: string[];
   colours: string[];
   priceMin: number | null;
@@ -14,6 +16,8 @@ export interface ProductFilterState {
 
 export const EMPTY_FILTERS: ProductFilterState = {
   categories: [],
+  subcategories: [],
+  occasions: [],
   styles: [],
   colours: [],
   priceMin: null,
@@ -27,6 +31,10 @@ interface ProductFiltersProps {
   /** Category multi-select is only relevant on the All Jewellery view. */
   showCategory: boolean;
   categoryOptions: { slug: string; label: string }[];
+  /** Subcategory multi-select shows on individual category pages. */
+  subcategoryOptions?: { slug: string; label: string }[];
+  /** Occasion-tier multi-select shows on the All Jewellery view. */
+  occasionOptions?: { value: string; label: string }[];
   styleOptions: string[];
   colourOptions: string[];
   /** Present only when catalogue prices exist to derive a range from. */
@@ -93,13 +101,15 @@ export function ProductFilters({
   onClearAll,
   showCategory,
   categoryOptions,
+  subcategoryOptions = [],
+  occasionOptions = [],
   styleOptions,
   colourOptions,
   priceBounds,
   activeCount,
 }: ProductFiltersProps) {
   const toggleValues = (
-    key: "categories" | "styles" | "colours",
+    key: "categories" | "subcategories" | "occasions" | "styles" | "colours",
     value: string,
   ) => {
     const current = filters[key];
@@ -139,6 +149,19 @@ export function ProductFilters({
               label={option.label}
               checked={filters.categories.includes(option.slug)}
               onChange={() => toggleValues("categories", option.slug)}
+            />
+          ))}
+        </FilterGroup>
+      )}
+
+      {subcategoryOptions.length > 0 && (
+        <FilterGroup title="Subcategory">
+          {subcategoryOptions.map((option) => (
+            <CheckboxRow
+              key={option.slug}
+              label={option.label}
+              checked={filters.subcategories.includes(option.slug)}
+              onChange={() => toggleValues("subcategories", option.slug)}
             />
           ))}
         </FilterGroup>
@@ -203,6 +226,19 @@ export function ProductFilters({
               label={colour}
               checked={filters.colours.includes(colour)}
               onChange={() => toggleValues("colours", colour)}
+            />
+          ))}
+        </FilterGroup>
+      )}
+
+      {occasionOptions.length > 0 && (
+        <FilterGroup title="Occasion">
+          {occasionOptions.map((option) => (
+            <CheckboxRow
+              key={option.value}
+              label={option.label}
+              checked={filters.occasions.includes(option.value)}
+              onChange={() => toggleValues("occasions", option.value)}
             />
           ))}
         </FilterGroup>

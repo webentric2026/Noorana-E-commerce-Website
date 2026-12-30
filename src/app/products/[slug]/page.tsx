@@ -29,7 +29,7 @@ export default async function ProductPage({ params }: PageProps) {
   const product = getProductBySlug(slug);
   if (!product) notFound();
 
-  const category = CATEGORY_META[product.category];
+  const category = CATEGORY_META[product.mainCategory];
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -39,7 +39,7 @@ export default async function ProductPage({ params }: PageProps) {
         "@type": "ListItem",
         position: 2,
         name: category.label,
-        item: `/collections/${product.category}`,
+        item: `/collections/${product.mainCategory}`,
       },
       {
         "@type": "ListItem",

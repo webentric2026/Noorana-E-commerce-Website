@@ -12,6 +12,7 @@ import { InstagramIcon } from "@/components/home/InstagramShowcase";
 import { ROUTES } from "@/lib/navigation";
 
 const INSTAGRAM_URL = "https://www.instagram.com/nooranaa.official/";
+const WEBENTRIC_URL = "https://www.webentric.in";
 const PHONE_DISPLAY = "93157 03428";
 const PHONE_HREF = "tel:+919315703428";
 const EMAIL = "hello@nooranaa.com";
@@ -24,15 +25,16 @@ interface FooterLink {
 
 const SHOP_LINKS: FooterLink[] = [
   { label: "All Jewellery", href: "/collections/all" },
+  { label: "Necklaces", href: "/collections/necklaces" },
   { label: "Earrings", href: "/collections/earrings" },
   { label: "Jhumkas", href: "/collections/earrings" },
-  { label: "Necklaces", href: "/collections/necklaces" },
-  { label: "Rings", href: "/collections/rings" },
-  { label: "Bangles & Bracelets", href: "/collections/bracelets" },
+  { label: "Nose Jewelry", href: "/collections/nose-jewelry" },
+  {
+    label: "Festive & Wedding Wear",
+    href: "/collections/festive-wedding-wear",
+  },
   { label: "Best Sellers", href: ROUTES.bestSellers },
   { label: "New Arrivals", href: "/new-arrivals" },
-  { label: "Zodiac Collection", href: "/collections/zodiac" },
-  { label: "Featured Collections", href: ROUTES.collections },
 ];
 
 const CUSTOMER_CARE_LINKS: FooterLink[] = [
@@ -339,7 +341,9 @@ export function SiteFooter() {
 
         {/* Legal bar */}
         <div className="mt-8 flex flex-col gap-4 border-t border-bronze/50 pt-6 text-[11px] text-champagne/70 md:flex-row md:items-center md:justify-between">
-          <p>© {year} House of Nooranaa. All Rights Reserved.</p>
+          <p>
+            © {year} HN Luxury Designs (House of Nooranaa). All Rights Reserved.
+          </p>
           <nav aria-label="Legal">
             <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 md:justify-end">
               {LEGAL_LINKS.map((link) => (
@@ -355,6 +359,19 @@ export function SiteFooter() {
             </ul>
           </nav>
         </div>
+
+        <p className="mt-5 text-center text-[11px] text-champagne/70">
+          Website Designed and Developed by{" "}
+          <Link
+            href={WEBENTRIC_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Webentric (opens in a new tab)"
+            className="text-champagne transition-colors duration-200 hover:text-satin-gold"
+          >
+            Webentric
+          </Link>
+        </p>
       </motion.div>
     </footer>
   );

@@ -8,10 +8,12 @@ import {
   ALL_PRODUCTS_META,
   CATEGORY_META,
   CATEGORY_SLUGS,
+  OCCASION_TIERS,
   PRODUCTS,
+  SUBCATEGORY_LABELS,
   formatINR,
+  type MainCategory,
   type Product,
-  type ProductCategory,
 } from "@/data/products";
 import { ProductCard } from "@/components/products/ProductCard";
 import {
@@ -20,8 +22,9 @@ import {
   type ProductFilterState,
 } from "@/components/products/ProductFilters";
 import { ROUTES } from "@/lib/navigation";
+import { cn } from "@/lib/utils";
 
-type ListingSlug = ProductCategory | "all";
+type ListingSlug = MainCategory | "all";
 type SortKey =
   | "recommended"
   | "newest"
@@ -91,11 +94,20 @@ function sortProducts(products: Product[], sort: SortKey): Product[] {
  * the All Jewellery view (slug "all"), which additionally enables the
  * multi-category filter.
  */
-export function CategoryListing({ slug }: { slug: ListingSlug }) {
+export function CategoryListing({
+  slug,
+  initialSubcategory,
+}: {
+  slug: ListingSlug;
+  initialSubcategory?: string;
+}) {
   const isAll = slug === "all";
   const meta = isAll ? ALL_PRODUCTS_META : CATEGORY_META[slug];
 
-  const [filters, setFilters] = useState<ProductFilterState>(EMPTY_FILTERS);
+  const [filters, setFilters] = useState<ProductFilterState>(() => ({
+    ...EMPTY_FILTERS,
+    subcategories: initialSubcategory ? [initialSubcategory] : [],
+  }));
   const [sort, setSort] = useState<SortKey>("recommended");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -104,7 +116,7 @@ export function CategoryListing({ slug }: { slug: ListingSlug }) {
     () =>
       isAll
         ? PRODUCTS
-        : PRODUCTS.filter((product) => product.category === slug),
+        : PRODUCTS.filter((product) => product.mainCategory === slug),
     [isAll, slug],
   );
 
@@ -137,7 +149,22 @@ export function CategoryListing({ slug }: { slug: ListingSlug }) {
       if (
         isAll &&
         filters.categories.length > 0 &&
-        !filters.categories.includes(product.category)
+        !filters.categories.includes(product.mainCategory)
+      ) {
+        return false;
+      }
+      if (
+        filters.subcategories.length > 0 &&
+        !filters.subcategories.includes(product.subcategory)
+      ) {
+        return false;
+      }
+      if (
+        filters.occasions.length > 0 &&
+        !(
+          product.occasionTier &&
+          filters.occasions.includes(product.occasionTier)
+        )
       ) {
         return false;
       }
@@ -166,11 +193,15 @@ export function CategoryListing({ slug }: { slug: ListingSlug }) {
     });
   }, [baseProducts, filters, isAll]);
 
+  const isEmptyCatalogue = baseProducts.length === 0;
+
   const sorted = useMemo(() => sortProducts(filtered, sort), [filtered, sort]);
   const visible = sorted.slice(0, visibleCount);
 
   const activeCount =
     filters.categories.length +
+    filters.subcategories.length +
+    filters.occasions.length +
     filters.styles.length +
     filters.colours.length +
     (filters.priceMin !== null || filters.priceMax !== null ? 1 : 0);
@@ -190,8 +221,7 @@ export function CategoryListing({ slug }: { slug: ListingSlug }) {
       ? filters.categories.map((categorySlug) => ({
           key: `cat-${categorySlug}`,
           label:
-            CATEGORY_META[categorySlug as ProductCategory]?.label ??
-            categorySlug,
+            CATEGORY_META[categorySlug as MainCategory]?.label ?? categorySlug,
           remove: () =>
             updateFilters({
               ...filters,
@@ -199,6 +229,15 @@ export function CategoryListing({ slug }: { slug: ListingSlug }) {
             }),
         }))
       : []),
+    ...filters.subcategories.map((subcategory) => ({
+      key: `sub-${subcategory}`,
+      label: SUBCATEGORY_LABELS[subcategory] ?? subcategory,
+      remove: () =>
+        updateFilters({
+          ...filters,
+          subcategories: filters.subcategories.filter((s) => s !== subcategory),
+        }),
+    })),
     ...(filters.priceMin !== null || filters.priceMax !== null
       ? [
           {
@@ -227,6 +266,16 @@ export function CategoryListing({ slug }: { slug: ListingSlug }) {
           colours: filters.colours.filter((c) => c !== colour),
         }),
     })),
+    ...filters.occasions.map((occasion) => ({
+      key: `occasion-${occasion}`,
+      label:
+        OCCASION_TIERS[occasion as keyof typeof OCCASION_TIERS] ?? occasion,
+      remove: () =>
+        updateFilters({
+          ...filters,
+          occasions: filters.occasions.filter((o) => o !== occasion),
+        }),
+    })),
   ];
 
   const filtersPanel = (
@@ -239,6 +288,15 @@ export function CategoryListing({ slug }: { slug: ListingSlug }) {
         slug: s,
         label: CATEGORY_META[s].label,
       }))}
+      subcategoryOptions={isAll ? [] : CATEGORY_META[slug].subcategories}
+      occasionOptions={
+        isAll
+          ? Object.entries(OCCASION_TIERS).map(([value, label]) => ({
+              value,
+              label,
+            }))
+          : []
+      }
       styleOptions={styleOptions}
       colourOptions={colourOptions}
       priceBounds={priceBounds}
@@ -297,124 +355,154 @@ export function CategoryListing({ slug }: { slug: ListingSlug }) {
         </p>
       </header>
 
-      <div className="mt-9 grid items-start gap-10 lg:grid-cols-[250px_1fr] xl:gap-12">
+      <div
+        className={cn(
+          "mt-9 grid items-start gap-10",
+          !isEmptyCatalogue && "lg:grid-cols-[250px_1fr] xl:gap-12",
+        )}
+      >
         {/* Desktop sidebar */}
-        <aside className="sticky top-40 hidden lg:block">{filtersPanel}</aside>
+        {!isEmptyCatalogue && (
+          <aside className="sticky top-40 hidden lg:block">
+            {filtersPanel}
+          </aside>
+        )}
 
         <div>
-          {/* Toolbar */}
-          <div className="sticky top-16 z-30 -mx-2 flex flex-wrap items-center justify-between gap-3 border-b border-champagne/60 bg-ivory/90 px-2 pt-3 pb-4 backdrop-blur-md md:top-[108px] lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:pt-0 lg:backdrop-blur-none">
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(true)}
-                aria-haspopup="dialog"
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-champagne bg-ivory px-4 py-2 text-[11px] font-medium tracking-[0.08em] text-espresso uppercase transition-colors hover:border-satin-gold lg:hidden"
-              >
-                <SlidersHorizontal
-                  className="size-4"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
-                Filter
-                {activeCount > 0 && (
-                  <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-espresso px-1 text-[9px] text-ivory">
-                    {activeCount}
-                  </span>
-                )}
-              </button>
-              {chips.map((chip) => (
-                <span
-                  key={chip.key}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-beige px-3 py-1.5 text-[11px] font-medium text-espresso"
-                >
-                  {chip.label}
-                  <button
-                    type="button"
-                    onClick={chip.remove}
-                    aria-label={`Remove filter ${chip.label}`}
-                    className="cursor-pointer text-bronze transition-colors hover:text-espresso"
-                  >
-                    <X
-                      className="size-3.5"
-                      strokeWidth={1.5}
-                      aria-hidden="true"
-                    />
-                  </button>
-                </span>
-              ))}
-              {chips.length > 0 && (
-                <button
-                  type="button"
-                  onClick={clearAll}
-                  className="cursor-pointer text-[11px] font-medium tracking-[0.08em] text-bronze uppercase underline-offset-4 transition-colors hover:text-espresso hover:underline"
-                >
-                  Clear All
-                </button>
-              )}
-            </div>
-
-            <label className="flex items-center gap-2.5 text-[11px] font-medium tracking-[0.08em] text-espresso uppercase">
-              Sort by
-              <select
-                value={sort}
-                onChange={(event) => {
-                  setSort(event.target.value as SortKey);
-                  setVisibleCount(PAGE_SIZE);
-                }}
-                className="cursor-pointer rounded-full border border-champagne bg-ivory px-4 py-2 text-[12px] font-medium tracking-normal text-espresso normal-case transition-colors focus:border-satin-gold"
-              >
-                {SORT_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          {/* Grid / empty state */}
-          {visible.length === 0 ? (
-            <div className="mt-6 rounded-2xl border border-champagne/70 bg-beige/40 px-6 py-16 text-center">
-              <p className="font-display text-2xl text-espresso">
-                No jewellery found.
+          {isEmptyCatalogue ? (
+            <div className="rounded-2xl border border-champagne/70 bg-beige/40 px-6 py-16 text-center">
+              <p className="font-display text-3xl text-espresso">
+                {meta.label}, coming soon.
               </p>
-              <p className="mx-auto mt-2 max-w-sm text-[13.5px] leading-relaxed text-espresso/75">
-                Try adjusting or clearing your filters to discover more
-                beautiful pieces.
+              <p className="mx-auto mt-3 max-w-md text-[13.5px] leading-relaxed text-espresso/75">
+                Standalone {meta.label.toLowerCase()} are not part of the launch
+                catalogue yet — our festive necklace sets include matching
+                earrings. Explore the complete collection in the meantime.
               </p>
-              <button
-                type="button"
-                onClick={clearAll}
-                className="mt-6 inline-flex cursor-pointer items-center justify-center rounded-full bg-espresso px-6 py-3 text-[11px] font-medium tracking-[0.14em] text-ivory uppercase transition-colors duration-300 hover:bg-bronze"
+              <Link
+                href="/collections/all"
+                className="mt-7 inline-flex items-center justify-center rounded-full bg-espresso px-8 py-3.5 text-[11px] font-medium tracking-[0.14em] text-ivory uppercase transition-colors duration-300 hover:bg-bronze"
               >
-                Clear All Filters
-              </button>
+                Explore All Jewellery
+              </Link>
             </div>
           ) : (
             <>
-              <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 lg:grid-cols-3 xl:grid-cols-4">
-                {visible.map((product) => (
-                  <li key={product.id} className="h-full">
-                    <ProductCard product={product} />
-                  </li>
-                ))}
-              </ul>
-              {visibleCount < sorted.length && (
-                <div className="mt-12 text-center">
+              {/* Toolbar */}
+              <div className="sticky top-16 z-30 -mx-2 flex flex-wrap items-center justify-between gap-3 border-b border-champagne/60 bg-ivory/90 px-2 pt-3 pb-4 backdrop-blur-md md:top-[108px] lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:pt-0 lg:backdrop-blur-none">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() =>
-                      setVisibleCount((count) => count + PAGE_SIZE)
-                    }
-                    className="inline-flex cursor-pointer items-center justify-center rounded-full bg-espresso px-9 py-4 text-[11px] font-medium tracking-[0.14em] text-ivory uppercase transition-colors duration-300 hover:bg-bronze"
+                    onClick={() => setDrawerOpen(true)}
+                    aria-haspopup="dialog"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-champagne bg-ivory px-4 py-2 text-[11px] font-medium tracking-[0.08em] text-espresso uppercase transition-colors hover:border-satin-gold lg:hidden"
                   >
-                    Load More
+                    <SlidersHorizontal
+                      className="size-4"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
+                    Filter
+                    {activeCount > 0 && (
+                      <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-espresso px-1 text-[9px] text-ivory">
+                        {activeCount}
+                      </span>
+                    )}
                   </button>
-                  <p className="mt-3 text-[11px] text-bronze">
-                    Showing {visible.length} of {sorted.length} products
-                  </p>
+                  {chips.map((chip) => (
+                    <span
+                      key={chip.key}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-beige px-3 py-1.5 text-[11px] font-medium text-espresso"
+                    >
+                      {chip.label}
+                      <button
+                        type="button"
+                        onClick={chip.remove}
+                        aria-label={`Remove filter ${chip.label}`}
+                        className="cursor-pointer text-bronze transition-colors hover:text-espresso"
+                      >
+                        <X
+                          className="size-3.5"
+                          strokeWidth={1.5}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    </span>
+                  ))}
+                  {chips.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={clearAll}
+                      className="cursor-pointer text-[11px] font-medium tracking-[0.08em] text-bronze uppercase underline-offset-4 transition-colors hover:text-espresso hover:underline"
+                    >
+                      Clear All
+                    </button>
+                  )}
                 </div>
+
+                <label className="flex items-center gap-2.5 text-[11px] font-medium tracking-[0.08em] text-espresso uppercase">
+                  Sort by
+                  <select
+                    value={sort}
+                    onChange={(event) => {
+                      setSort(event.target.value as SortKey);
+                      setVisibleCount(PAGE_SIZE);
+                    }}
+                    className="cursor-pointer rounded-full border border-champagne bg-ivory px-4 py-2 text-[12px] font-medium tracking-normal text-espresso normal-case transition-colors focus:border-satin-gold"
+                  >
+                    {SORT_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              {/* Grid / empty state */}
+              {visible.length === 0 ? (
+                <div className="mt-6 rounded-2xl border border-champagne/70 bg-beige/40 px-6 py-16 text-center">
+                  <p className="font-display text-2xl text-espresso">
+                    No jewellery found.
+                  </p>
+                  <p className="mx-auto mt-2 max-w-sm text-[13.5px] leading-relaxed text-espresso/75">
+                    Try adjusting or clearing your filters to discover more
+                    beautiful pieces.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={clearAll}
+                    className="mt-6 inline-flex cursor-pointer items-center justify-center rounded-full bg-espresso px-6 py-3 text-[11px] font-medium tracking-[0.14em] text-ivory uppercase transition-colors duration-300 hover:bg-bronze"
+                  >
+                    Clear All Filters
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 lg:grid-cols-3 xl:grid-cols-4">
+                    {visible.map((product) => (
+                      <li key={product.id} className="h-full">
+                        <ProductCard product={product} />
+                      </li>
+                    ))}
+                  </ul>
+                  {visibleCount < sorted.length && (
+                    <div className="mt-12 text-center">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setVisibleCount((count) => count + PAGE_SIZE)
+                        }
+                        className="inline-flex cursor-pointer items-center justify-center rounded-full bg-espresso px-9 py-4 text-[11px] font-medium tracking-[0.14em] text-ivory uppercase transition-colors duration-300 hover:bg-bronze"
+                      >
+                        Load More
+                      </button>
+                      <p className="mt-3 text-[11px] text-bronze">
+                        Showing {visible.length} of {sorted.length} products
+                      </p>
+                    </div>
+                  )}
+                </>
               )}
             </>
           )}

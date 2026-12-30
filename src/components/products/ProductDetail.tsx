@@ -15,7 +15,9 @@ import {
 } from "lucide-react";
 import {
   CATEGORY_META,
+  OCCASION_TIERS,
   PRODUCTS,
+  SUBCATEGORY_LABELS,
   formatINR,
   type Product,
 } from "@/data/products";
@@ -38,9 +40,10 @@ export function ProductDetail({ product }: { product: Product }) {
   const setCartOpen = useShopStore((s) => s.setCartOpen);
 
   const saved = wishlistIds.includes(product.id);
-  const category = CATEGORY_META[product.category];
+  const category = CATEGORY_META[product.mainCategory];
   const related = PRODUCTS.filter(
-    (item) => item.category === product.category && item.id !== product.id,
+    (item) =>
+      item.mainCategory === product.mainCategory && item.id !== product.id,
   ).slice(0, 4);
 
   const discount =
@@ -81,7 +84,7 @@ export function ProductDetail({ product }: { product: Product }) {
           </li>
           <li>
             <Link
-              href={`/collections/${product.category}`}
+              href={`/collections/${product.mainCategory}`}
               className="transition-colors hover:text-espresso"
             >
               {category.label}
@@ -209,23 +212,28 @@ export function ProductDetail({ product }: { product: Product }) {
           <p className="text-[10px] font-medium tracking-[0.22em] text-bronze uppercase">
             {category.label}
           </p>
+          {product.badge && (
+            <span className="mt-3 inline-flex rounded-full border border-satin-gold/70 px-3.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] text-bronze uppercase">
+              {product.badge}
+            </span>
+          )}
           <h1 className="mt-3 font-display text-[40px] leading-[1.08] text-espresso lg:text-[48px]">
             {product.name}
           </h1>
 
           {product.priceINR !== null ? (
-            <p className="mt-4 flex flex-wrap items-baseline gap-x-3 text-[17px]">
-              <span className="font-medium text-espresso">
+            <p className="mt-5 flex flex-wrap items-baseline gap-x-3">
+              <span className="text-[28px] leading-none font-semibold tracking-[0.01em] text-espresso lg:text-[32px]">
                 {formatINR(product.priceINR)}
               </span>
               {product.compareAtPriceINR !== null &&
                 product.compareAtPriceINR > product.priceINR && (
                   <>
-                    <span className="text-bronze line-through">
+                    <span className="text-[18px] text-bronze line-through">
                       {formatINR(product.compareAtPriceINR)}
                     </span>
                     {discount !== null && (
-                      <span className="text-[12px] font-medium text-satin-gold">
+                      <span className="text-[13px] font-semibold text-satin-gold">
                         {discount}% off
                       </span>
                     )}
@@ -249,6 +257,26 @@ export function ProductDetail({ product }: { product: Product }) {
               </dt>
               <dd className="text-espresso">{category.label}</dd>
             </div>
+            <div className="flex gap-3">
+              <dt className="w-24 shrink-0 pt-0.5 text-[11px] font-medium tracking-[0.08em] text-bronze uppercase">
+                Subcategory
+              </dt>
+              <dd className="text-espresso">
+                {SUBCATEGORY_LABELS[product.subcategory] ?? product.subcategory}
+              </dd>
+            </div>
+            {product.occasionTier && (
+              <div className="flex gap-3">
+                <dt className="w-24 shrink-0 pt-0.5 text-[11px] font-medium tracking-[0.08em] text-bronze uppercase">
+                  Occasion
+                </dt>
+                <dd className="text-espresso">
+                  {product.occasionTier === "festive"
+                    ? "Festive & Wedding Wear"
+                    : `Festive & Wedding Wear — ${OCCASION_TIERS[product.occasionTier]}`}
+                </dd>
+              </div>
+            )}
             {product.colours.length > 0 && (
               <div className="flex gap-3">
                 <dt className="w-24 shrink-0 pt-0.5 text-[11px] font-medium tracking-[0.08em] text-bronze uppercase">

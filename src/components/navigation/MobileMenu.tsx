@@ -58,7 +58,7 @@ export function MobileMenu({ open, onOpenChange }: MobileMenuProps) {
           <nav aria-label="Mobile" className="mt-6">
             <AccordionPrimitive.Root type="single" collapsible>
               {PRIMARY_NAVIGATION.map((item) =>
-                item.children ? (
+                item.children || item.groups ? (
                   <AccordionPrimitive.Item
                     key={item.label}
                     value={item.label}
@@ -74,25 +74,83 @@ export function MobileMenu({ open, onOpenChange }: MobileMenuProps) {
                       </AccordionPrimitive.Trigger>
                     </AccordionPrimitive.Header>
                     <AccordionPrimitive.Content className="overflow-hidden data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in">
-                      <ul className="pb-3">
-                        {item.children.map((child) => (
-                          <li key={child.href}>
+                      {item.groups ? (
+                        <div className="space-y-4 pb-4">
+                          {item.groups.map((group) => (
+                            <div key={group.href}>
+                              <p className="py-1.5 text-[11px] font-semibold tracking-[0.14em] text-bronze uppercase">
+                                {group.label}
+                              </p>
+                              <ul>
+                                {group.subcategories.map((sub) => (
+                                  <li key={sub.href + sub.label}>
+                                    <Link
+                                      href={sub.href}
+                                      onClick={close}
+                                      className={childLinkClass}
+                                    >
+                                      {sub.label}
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          ))}
+                          <div className="border-t border-champagne/60 pt-4">
                             <Link
-                              href={child.href}
+                              href="/collections/all"
                               onClick={close}
                               aria-current={
-                                pathname === child.href ? "page" : undefined
+                                pathname === "/collections/all"
+                                  ? "page"
+                                  : undefined
                               }
-                              className={cn(
-                                childLinkClass,
-                                pathname === child.href && "text-bronze",
-                              )}
+                              className="inline-flex items-center justify-center rounded-full bg-espresso px-6 py-3 text-[11px] font-semibold tracking-[0.14em] text-ivory uppercase transition-colors duration-300 hover:bg-bronze"
                             >
-                              {child.label}
+                              All Products
                             </Link>
-                          </li>
-                        ))}
-                      </ul>
+                          </div>
+                        </div>
+                      ) : (
+                        <ul className="pb-3">
+                          {(item.children ?? []).map((child) =>
+                            child.href ===
+                            "/collections/festive-wedding-wear" ? (
+                              <li
+                                key={child.href}
+                                className="mt-2 border-t border-champagne/60 pt-4 pb-1"
+                              >
+                                <Link
+                                  href={child.href}
+                                  onClick={close}
+                                  aria-current={
+                                    pathname === child.href ? "page" : undefined
+                                  }
+                                  className="inline-flex items-center justify-center rounded-full bg-espresso px-6 py-3 text-[11px] font-semibold tracking-[0.14em] text-ivory uppercase transition-colors duration-300 hover:bg-bronze"
+                                >
+                                  {child.label}
+                                </Link>
+                              </li>
+                            ) : (
+                              <li key={child.href}>
+                                <Link
+                                  href={child.href}
+                                  onClick={close}
+                                  aria-current={
+                                    pathname === child.href ? "page" : undefined
+                                  }
+                                  className={cn(
+                                    childLinkClass,
+                                    pathname === child.href && "text-bronze",
+                                  )}
+                                >
+                                  {child.label}
+                                </Link>
+                              </li>
+                            ),
+                          )}
+                        </ul>
+                      )}
                     </AccordionPrimitive.Content>
                   </AccordionPrimitive.Item>
                 ) : (

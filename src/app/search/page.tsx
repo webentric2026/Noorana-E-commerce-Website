@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SimplePage, EmptyState } from "@/components/SimplePage";
-import { CATEGORY_META, PRODUCTS } from "@/data/products";
+import { CATEGORY_META, PRODUCTS, SUBCATEGORY_LABELS } from "@/data/products";
 import { ProductCard } from "@/components/products/ProductCard";
 
 export const metadata: Metadata = {
@@ -22,7 +22,8 @@ async function SearchResults({ searchParams }: PageProps) {
     ? PRODUCTS.filter((product) =>
         [
           product.name,
-          CATEGORY_META[product.category].label,
+          CATEGORY_META[product.mainCategory].label,
+          SUBCATEGORY_LABELS[product.subcategory] ?? product.subcategory,
           product.description,
           ...product.styles,
           ...product.colours,

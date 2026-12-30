@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Heart, ShoppingBag } from "lucide-react";
-import { formatINR, type Product } from "@/data/products";
+import { CATEGORY_META, formatINR, type Product } from "@/data/products";
 import { useShopStore } from "@/stores/useShopStore";
 
 /**
@@ -74,15 +74,19 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
         </Link>
 
-        {(product.isNew || product.isBestSeller || discount !== null) && (
+        {(product.badge ||
+          product.isNew ||
+          product.isBestSeller ||
+          discount !== null) && (
           <span className="absolute top-3 left-3 z-10 rounded-full bg-espresso px-2.5 py-1 text-[9px] font-semibold tracking-[0.12em] text-ivory uppercase">
-            {product.isBestSeller
-              ? "Bestseller"
-              : product.isNew
-                ? "New"
-                : discount !== null
-                  ? `-${discount}%`
-                  : ""}
+            {product.badge ??
+              (product.isBestSeller
+                ? "Bestseller"
+                : product.isNew
+                  ? "New"
+                  : discount !== null
+                    ? `-${discount}%`
+                    : "")}
           </span>
         )}
 
@@ -108,7 +112,7 @@ export function ProductCard({ product }: { product: Product }) {
 
       <div className="flex flex-1 flex-col px-0.5 pt-3.5">
         <p className="text-[9px] font-medium tracking-[0.18em] text-bronze uppercase">
-          {product.category}
+          {CATEGORY_META[product.mainCategory].label}
         </p>
         <h3 className="mt-1.5 line-clamp-2 min-h-[42px] text-[15px] leading-snug font-medium text-espresso">
           <Link
@@ -120,18 +124,18 @@ export function ProductCard({ product }: { product: Product }) {
         </h3>
 
         {product.priceINR !== null && (
-          <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 text-[14px]">
-            <span className="font-medium text-espresso">
+          <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
+            <span className="text-[17px] leading-none font-semibold text-espresso">
               {formatINR(product.priceINR)}
             </span>
             {product.compareAtPriceINR !== null &&
               product.compareAtPriceINR > product.priceINR && (
                 <>
-                  <span className="text-[12px] text-bronze line-through">
+                  <span className="text-[13px] text-bronze line-through">
                     {formatINR(product.compareAtPriceINR)}
                   </span>
                   {discount !== null && (
-                    <span className="text-[11px] font-medium text-satin-gold">
+                    <span className="text-[12px] font-semibold text-satin-gold">
                       {discount}% off
                     </span>
                   )}

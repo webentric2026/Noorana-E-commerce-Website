@@ -5,9 +5,11 @@ import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import statementImage from "@/assets/statement-edit.jpg";
-import traditionalImage from "@/assets/traditional-edit.jpg";
-import everydayImage from "@/assets/everyday-edit.jpg";
+import festiveImage from "@/assets/products/product-2/1.png";
+import semiBridalImage from "@/assets/products/product-5/1.png";
+import bridalDetailImage from "@/assets/products/product-7/2.png";
+import bridalHeroImage from "@/assets/products/product-7/1.png";
+import { getProductBySlug } from "@/data/products";
 
 interface EditorialCollection {
   title: string;
@@ -21,40 +23,42 @@ interface EditorialCollection {
   theme: "light" | "dark";
 }
 
-// Editorial themes, not technical categories — each links to the most
-// relevant existing category/collection route.
+// The three occasion tiers of Festive & Wedding Wear, each linking to
+// the collection page (bridal banner to the hero product itself).
 const COLLECTIONS: EditorialCollection[] = [
   {
-    title: "The Statement Edit",
+    title: "Festive & Wedding Wear",
     description:
-      "For the moments that deserve to be remembered. Discover expressive jewellery designs that bring character, colour and elegance to your look.",
-    href: "/collections/earrings",
-    image: statementImage,
-    alt: "Woman wearing large ornate gold statement earrings with red and green stones",
-    position: "object-[55%_45%]",
-    theme: "light",
-  },
-  {
-    title: "The Traditional Edit",
-    description:
-      "Inspired by the beauty of Indian jewellery traditions, discover expressive jhumkas and distinctive designs that bring heritage into your style.",
-    href: "/collections/festive",
-    image: traditionalImage,
-    alt: "Woman in a maroon saree wearing traditional gold temple jhumka earrings with pearl drops",
-    position: "object-[50%_38%]",
-    theme: "light",
-  },
-  {
-    title: "The Everyday Edit",
-    description:
-      "A little elegance for every day. Explore versatile jewellery pieces that complement your personal style, from everyday moments to special occasions.",
-    href: "/collections/everyday",
-    image: everydayImage,
-    alt: "Woman wearing a delicate gold chain necklace against a soft beige background",
+      "Light to statement festive pieces for festivals, family functions, wedding guests and special occasions.",
+    href: "/collections/festive-wedding-wear",
+    image: festiveImage,
+    alt: "Woman wearing a gold temple necklace set with green centrepiece and matching earrings",
     position: "object-[50%_42%]",
-    theme: "dark",
+    theme: "light",
+  },
+  {
+    title: "Semi-Bridal & Bridesmaid",
+    description:
+      "Elevated occasion wear for bridesmaids, engagements and pre-wedding celebrations.",
+    href: "/collections/festive-wedding-wear#semi-bridal",
+    image: semiBridalImage,
+    alt: "Woman wearing a multi-strand pearl and bead necklace with a large oval pendant and jhumka earrings",
+    position: "object-[50%_42%]",
+    theme: "light",
+  },
+  {
+    title: "Bridal / Bride Only",
+    description:
+      "The elephant choker bridal set with maang tikka — made for the bride's most special moments.",
+    href: "/products/elephant-choker-bridal-set",
+    image: bridalDetailImage,
+    alt: "Close-up of the elephant motif gold-tone bridal choker set on deep red velvet",
+    position: "object-[50%_45%]",
+    theme: "light",
   },
 ];
+
+const bridalProduct = getProductBySlug("elephant-choker-bridal-set");
 
 /**
  * Single editorial banner. On mobile/tablet only the collection heading
@@ -210,6 +214,47 @@ export function FeaturedEditorialCollections() {
             Go on. <em className="text-satin-gold italic">Indulge.</em>
           </h2>
         </motion.div>
+
+        {/* Bridal hero — product 7, the Festive & Wedding Wear hero set */}
+        {bridalProduct && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.8, delay: 0.1, ease: "easeOut" }}
+            className="mt-10 grid overflow-hidden rounded-xl lg:grid-cols-2"
+          >
+            <div className="relative aspect-[4/3] bg-beige lg:aspect-auto lg:h-full">
+              <Image
+                src={bridalHeroImage}
+                alt="Bride wearing the elephant choker bridal set with matching earrings and maang tikka"
+                fill
+                quality={90}
+                sizes="(max-width: 1023px) 100vw, 50vw"
+                className="object-cover object-[50%_35%]"
+              />
+            </div>
+            <div className="flex flex-col justify-center bg-espresso p-8 lg:p-12">
+              <span className="inline-flex w-fit rounded-full border border-satin-gold/60 px-3.5 py-1.5 text-[10px] font-semibold tracking-[0.16em] text-satin-gold uppercase">
+                Bridal Exclusive
+              </span>
+              <h3 className="mt-5 font-display text-[36px] leading-[1.1] text-ivory lg:text-[44px]">
+                {bridalProduct.name}
+              </h3>
+              <p className="mt-4 max-w-[440px] text-[13.5px] leading-[1.85] text-champagne/90">
+                {bridalProduct.description}
+              </p>
+              <div className="mt-8">
+                <Link
+                  href={`/products/${bridalProduct.slug}`}
+                  className="inline-flex items-center justify-center rounded-full bg-ivory px-9 py-4 text-[11px] font-medium tracking-[0.14em] text-espresso uppercase transition-colors duration-300 hover:bg-champagne"
+                >
+                  View the Bridal Set
+                </Link>
+              </div>
+            </div>
+          </motion.div>
+        )}
 
         <ul
           data-lenis-prevent

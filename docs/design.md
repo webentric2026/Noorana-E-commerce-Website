@@ -222,20 +222,29 @@ The primary navigation is a separate centred row below the main header.
 5.  Contact
 
 Uppercase DM Sans, 11px medium, ~0.06em tracking, espresso text;
-hover/active in bronze with a thin satin-gold underline.
+hover/active in bronze with a thin satin-gold underline. Dropdown
+panels hang centred under their trigger button (clamped 12px inside
+the viewport when a wide panel cannot centre without overflowing);
+the Categories mega-menu's three columns share identical heading and
+row baselines with single-line (nowrap) links.
 
 ### Navigation destinations
 
 All links and copy are configured centrally in
 `src/lib/navigation.ts` — components never hardcode URLs.
 
-**Categories:** Mega-menu of catalogue categories (All Jewellery,
-Rings, Earrings, Necklaces, Bracelets, Pendants) to `/shop` and
-`/shop/[category]`. Only categories that exist in the catalogue.
+**Categories:** Grouped mega-menu of the launch categories
+(Necklaces, Earrings, Nose Jewelry), each with subcategory links
+deep-linking the listing filter (`?subcategory=…`), plus All Products
+→ `/collections/all`. Only categories that exist in the catalogue.
 
-**Collections:** Dropdown to `/collections` and `/collections/[slug]`
-(Signature, Everyday, Festive, Bridal — subject to catalogue
-confirmation).
+**Collections:** Dropdown of the four occasion tiers, each with its
+own dedicated page — Festive (`/collections/festive`), Wedding
+(`/collections/wedding`), Semi Bridal & Bridesmaid
+(`/collections/semi-bridal-bridesmaid`), Bridal (`/collections/bridal`)
+— plus All Collections, the combined tier presentation at
+`/collections/festive-wedding-wear`. There is no separate primary-nav
+item for the occasion collection.
 
 **Best Sellers:** `/best-sellers`, populated from actual sales or an
 approved merchandising list.
@@ -1246,12 +1255,23 @@ and earlier sections disagree, this record describes what is built.
   policy details are invented.
 - Payment gateway integration and supported methods (none displayed in
   the footer until a gateway is live).
+- Contact form delivery: the form posts to the Supabase Edge Function
+  `contact-enquiry` (`supabase/functions/contact-enquiry/`), which
+  validates server-side but returns 501 until an email provider is
+  confirmed and configured — the form shows an honest error (with
+  direct email/phone fallback) and never fakes success. Deploy the
+  function and set `NEXT_PUBLIC_SUPABASE_URL` /
+  `NEXT_PUBLIC_SUPABASE_ANON_KEY` (see `.env.example`) to go live.
 - Catalogue confirmation for Categories/Collections/Zodiac/Best
   Sellers destinations (routes exist with honest empty states).
 - Verified prices, materials, inventory, creation dates and confirmed
-  product names for the 25 entries in `src/data/products.ts`
-  (currently MOCK prices in INR for design/testing — replace with
-  verified business pricing before launch).
+  product names for the 15 launch entries in `src/data/products.ts`
+  (7 festive/bridal necklace sets, 3 standalone earring pairs from the
+  dedicated earrings photographs in the set folders — all under
+  Jhumkis & Jhumkas; Ear Cuffs & Bugadi and Studs have no supplied
+  designs yet — and 5 Marathi Naths; `priceINR` values are MOCK
+  placeholders for design/testing, to be replaced with verified
+  business pricing before launch).
 - Clean replacements if `hero_images/3.jpg` is to be used
   (remove watermark at source) and any future red-background shots.
 - Video captions/transcript for the brand film if it carries audio

@@ -4,11 +4,9 @@ import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
-import earringsImage from "@/assets/earrings.png";
-import jhumkaImage from "@/assets/jhumkas.png";
-import necklaceImage from "@/assets/necklace.png";
-import braceletsImage from "@/assets/bangles and bracelets.png";
-import ringImage from "@/assets/rings.png";
+import necklaceImage from "@/assets/products/product-1/1.png";
+import earringsImage from "@/assets/products/product-4/2.png";
+import nathImage from "@/assets/products/marathi-naths/IMG_1601.JPG.jpeg";
 
 interface CategoryCard {
   label: string;
@@ -18,48 +16,33 @@ interface CategoryCard {
   position: string;
 }
 
-// Jhumkas sits under the existing Earrings taxonomy (no separate route).
-// Photography: the latest brand assets in src/assets (warm beige set).
+// Launch categories only, with client product photography.
 const CATEGORIES: CategoryCard[] = [
-  {
-    label: "Earrings",
-    href: "/collections/earrings",
-    image: earringsImage,
-    alt: "Gold crystal drop earrings and enamel jhumka earrings with pearl drops on a beige background",
-    position: "object-[50%_50%]",
-  },
-  {
-    label: "Jhumkas",
-    href: "/collections/earrings",
-    image: jhumkaImage,
-    alt: "Pair of gold enamel jhumka earrings with pearl drops on a beige pedestal",
-    position: "object-[50%_50%]",
-  },
   {
     label: "Necklaces",
     href: "/collections/necklaces",
     image: necklaceImage,
-    alt: "Gold floral necklace with clear stones and pearl drops on a beige background",
+    alt: "Woman wearing a wide gold-tone temple necklace set with matching earrings",
+    position: "object-[50%_45%]",
+  },
+  {
+    label: "Earrings",
+    href: "/collections/earrings",
+    image: earringsImage,
+    alt: "Pair of gold-tone arch earrings with green enamel panels and dangling beads",
     position: "object-[50%_50%]",
   },
   {
-    label: "Bangles & Bracelets",
-    href: "/collections/bracelets",
-    image: braceletsImage,
-    alt: "Gold enamel floral bangles and a square-stone gold bangle on a beige pedestal",
-    position: "object-[50%_50%]",
-  },
-  {
-    label: "Rings",
-    href: "/collections/rings",
-    image: ringImage,
-    alt: "Collection of gold rings with clear stones on a beige background",
+    label: "Nose Jewelry",
+    href: "/collections/nose-jewelry",
+    image: nathImage,
+    alt: "Peacock Marathi nath nose ring with ruby-tone stones and pearls",
     position: "object-[50%_50%]",
   },
 ];
 
 /**
- * Shop by Category — five editorial category cards in a row on desktop,
+ * Shop by Category — three editorial category cards in a row on desktop,
  * horizontally scrollable on tablet/mobile. Espresso labels sit at the
  * bottom-left of each photograph; the whole card is the link.
  */
@@ -96,7 +79,7 @@ export function ShopByCategory() {
           tabIndex={0}
           aria-label="Jewellery categories — scroll horizontally"
           data-lenis-prevent
-          className="mt-10 flex [scrollbar-width:none] gap-4 overflow-x-auto pb-2 lg:grid lg:grid-cols-5 lg:overflow-visible lg:pb-0 [&::-webkit-scrollbar]:hidden"
+          className="mt-10 flex [scrollbar-width:none] gap-4 overflow-x-auto pb-2 lg:grid lg:grid-cols-3 lg:gap-5 lg:overflow-visible lg:pb-0 [&::-webkit-scrollbar]:hidden"
         >
           {CATEGORIES.map((category) => (
             <li

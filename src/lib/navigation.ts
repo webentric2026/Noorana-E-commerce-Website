@@ -6,9 +6,17 @@
  * place. Do not hardcode URLs or contact details inside components.
  */
 
+import { CATEGORY_META, CATEGORY_SLUGS } from "@/data/products";
+
 export interface NavChild {
   label: string;
   href: string;
+}
+
+export interface CategoryGroup {
+  label: string;
+  href: string;
+  subcategories: NavChild[];
 }
 
 export interface NavItem {
@@ -16,38 +24,77 @@ export interface NavItem {
   href: string;
   /** When set, the item opens a dropdown instead of behaving as a plain link. */
   children?: NavChild[];
+  /** Grouped mega-menu (Categories): headings with subcategory links. */
+  groups?: CategoryGroup[];
   /** Dropdown presentation: wide multi-column mega menu or compact list. */
   menuVariant?: "mega" | "dropdown";
 }
 
-/** Shop by category destinations. Only categories that exist in the catalogue. */
+/** Shop by category destinations (launch catalogue categories). */
 export const CATEGORIES: NavChild[] = [
   { label: "All Products", href: "/collections/all" },
-  { label: "Rings", href: "/collections/rings" },
-  { label: "Necklaces", href: "/collections/necklaces" },
-  { label: "Pendants", href: "/collections/pendants" },
-  { label: "Earrings", href: "/collections/earrings" },
-  { label: "Bracelets", href: "/collections/bracelets" },
+  ...CATEGORY_SLUGS.map((slug) => ({
+    label: CATEGORY_META[slug].label,
+    href: `/collections/${slug}`,
+  })),
 ];
 
-/** Curated collections. Only collections that exist in the catalogue. */
+/** Grouped category menu: each main category with its subcategory links
+ *  (deep-linking the listing's subcategory filter). Mehru is a shortcut
+ *  into Jhumkis & Jhumkas, not a separate category. */
+export const CATEGORY_GROUPS: CategoryGroup[] = CATEGORY_SLUGS.map((slug) => {
+  const meta = CATEGORY_META[slug];
+  const subcategories: NavChild[] = [
+    { label: `All ${meta.label}`, href: `/collections/${slug}` },
+    ...meta.subcategories.map((sub) => ({
+      label: sub.label,
+      href: `/collections/${slug}?subcategory=${sub.slug}`,
+    })),
+  ];
+  if (slug === "earrings") {
+    subcategories.splice(2, 0, {
+      label: "Mehru Earrings",
+      href: "/collections/earrings?subcategory=jhumkis-jhumkas",
+    });
+  }
+  return { label: meta.label, href: `/collections/${slug}`, subcategories };
+});
+
+/**
+ * Occasion collections dropdown — the four tiers of Festive & Wedding
+ * Wear, deep-linking each tier section on the collection page.
+ */
+/**
+ * Occasion collections dropdown — each tier has its own dedicated page;
+ * "All Collections" aggregates every tier on the Festive & Wedding
+ * Wear page.
+ */
 export const COLLECTIONS: (NavChild & { slug: string })[] = [
   {
-    label: "Signature Collection",
-    href: "/collections/signature",
-    slug: "signature",
-  },
-  {
-    label: "Everyday Collection",
-    href: "/collections/everyday",
-    slug: "everyday",
-  },
-  {
-    label: "Festive Collection",
+    label: "Festive",
     href: "/collections/festive",
     slug: "festive",
   },
-  { label: "Bridal Collection", href: "/collections/bridal", slug: "bridal" },
+  {
+    label: "Wedding",
+    href: "/collections/wedding",
+    slug: "wedding",
+  },
+  {
+    label: "Semi Bridal & Bridesmaid",
+    href: "/collections/semi-bridal-bridesmaid",
+    slug: "semi-bridal-bridesmaid",
+  },
+  {
+    label: "Bridal",
+    href: "/collections/bridal",
+    slug: "bridal",
+  },
+  {
+    label: "All Collections",
+    href: "/collections/festive-wedding-wear",
+    slug: "festive-wedding-wear",
+  },
 ];
 
 /** Zodiac landing page. NEEDS CONFIRMATION: confirm Zodiac products exist before launch. */
@@ -62,7 +109,7 @@ export const PRIMARY_NAVIGATION: NavItem[] = [
   {
     label: "Categories",
     href: "/collections/all",
-    children: CATEGORIES,
+    groups: CATEGORY_GROUPS,
     menuVariant: "mega",
   },
   {

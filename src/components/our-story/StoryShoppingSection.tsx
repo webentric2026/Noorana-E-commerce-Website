@@ -8,7 +8,7 @@ import { CATEGORY_META, CATEGORY_SLUGS, PRODUCTS } from "@/data/products";
 // One representative product photograph per category, taken from the
 // live catalogue data (assets/products).
 const CATEGORY_CARDS = CATEGORY_SLUGS.map((slug) => {
-  const product = PRODUCTS.find((item) => item.category === slug);
+  const product = PRODUCTS.find((item) => item.mainCategory === slug);
   return {
     slug,
     label: CATEGORY_META[slug].label,
@@ -19,7 +19,7 @@ const CATEGORY_CARDS = CATEGORY_SLUGS.map((slug) => {
 });
 
 /**
- * Story shopping section — the five jewellery categories as clean
+ * Story shopping section — the three jewellery categories as clean
  * editorial image tiles linking to their listing pages, closing with
  * the Explore All Jewellery CTA.
  */
@@ -60,12 +60,20 @@ export function StoryShoppingSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-60px" }}
           transition={{ duration: 0.8, delay: 0.12, ease: "easeOut" }}
-          className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-5"
+          className="mx-auto mt-10 grid max-w-[1080px] grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 md:grid-cols-3"
         >
           {CATEGORY_CARDS.map(
-            (card) =>
+            (card, index) =>
               card.image && (
-                <li key={card.slug}>
+                <li
+                  key={card.slug}
+                  className={
+                    index === CATEGORY_CARDS.length - 1 &&
+                    CATEGORY_CARDS.length % 2 === 1
+                      ? "col-span-2 mx-auto w-[calc(50%-0.5rem)] sm:w-[calc(50%-0.625rem)] md:col-span-1 md:mx-0 md:w-auto"
+                      : undefined
+                  }
+                >
                   <Link href={card.href} className="group block">
                     <span className="relative block aspect-square overflow-hidden rounded-md bg-ivory">
                       <Image
@@ -73,7 +81,7 @@ export function StoryShoppingSection() {
                         alt={card.productName}
                         fill
                         quality={88}
-                        sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 20vw"
+                        sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 340px"
                         className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                       />
                     </span>

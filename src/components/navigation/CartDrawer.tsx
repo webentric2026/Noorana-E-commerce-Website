@@ -128,7 +128,7 @@ export function CartDrawer() {
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-2">
                       {item.unitPriceMinor !== undefined && (
-                        <p className="text-sm text-espresso">
+                        <p className="text-[15px] font-semibold text-espresso">
                           {formatMinor(
                             item.unitPriceMinor * item.quantity,
                             item.currency,
@@ -157,7 +157,7 @@ export function CartDrawer() {
                 {subtotalMinor > 0 && (
                   <div className="mb-5 flex items-center justify-between text-sm">
                     <span className="text-bronze">Subtotal</span>
-                    <span className="text-espresso">
+                    <span className="text-[16px] font-semibold text-espresso">
                       {formatMinor(subtotalMinor, currency)}
                     </span>
                   </div>
