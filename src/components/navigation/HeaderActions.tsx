@@ -2,9 +2,11 @@
 
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Heart, Search, ShoppingBag, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/lib/navigation";
+import { useAccountSession } from "@/components/account/useAccountSession";
 import { cartCount, useShopStore } from "@/stores/useShopStore";
 
 const iconButtonClass =
@@ -56,6 +58,27 @@ export function HeaderActions({
   const itemsInCart = mounted ? cartCount(cartItems) : 0;
   const savedCount = mounted ? wishlistCount : 0;
 
+  // Auth-aware account link: signed-in customers go to their account
+  // page (initial avatar); guests go to sign-in with the current page
+  // preserved as the post-login destination.
+  const pathname = usePathname();
+  const { user: sessionUser } = useAccountSession();
+  const accountEmail = sessionUser?.email ?? null;
+
+  const postLoginPath =
+    pathname &&
+    pathname !== "/" &&
+    !pathname.startsWith("/login") &&
+    !pathname.startsWith("/signup") &&
+    !pathname.startsWith("/auth/")
+      ? pathname
+      : null;
+  const accountHref = accountEmail
+    ? ROUTES.account
+    : postLoginPath
+      ? `${ROUTES.login}?next=${encodeURIComponent(postLoginPath)}`
+      : ROUTES.login;
+
   return (
     <div className="flex items-center gap-0.5 sm:gap-1">
       <button
@@ -77,11 +100,24 @@ export function HeaderActions({
 
       {/* On mobile, account/wishlist live in the menu drawer (§7). */}
       <Link
-        href={ROUTES.account}
-        aria-label="Account"
+        href={accountHref}
+        aria-label={accountEmail ? "Account" : "Sign in"}
         className={cn(iconButtonClass, "hidden md:inline-flex")}
       >
-        <UserRound className={iconClass} strokeWidth={1.5} aria-hidden="true" />
+        {mounted && accountEmail ? (
+          <span
+            aria-hidden="true"
+            className="flex size-6 items-center justify-center rounded-full bg-espresso text-[11px] font-semibold text-ivory uppercase"
+          >
+            {accountEmail.charAt(0)}
+          </span>
+        ) : (
+          <UserRound
+            className={iconClass}
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
+        )}
       </Link>
 
       <Link

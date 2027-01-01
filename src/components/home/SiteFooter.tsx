@@ -42,7 +42,6 @@ const CUSTOMER_CARE_LINKS: FooterLink[] = [
   { label: "FAQs", href: "/faqs" },
   { label: "Shipping & Delivery", href: "/shipping" },
   { label: "Returns & Refunds", href: "/returns-refunds" },
-  { label: "Order Tracking", href: "/order-tracking" },
   { label: "Payment Information", href: "/payment-information" },
   { label: "Jewellery Care Guide", href: "/jewellery-care" },
   { label: "Size Guide", href: "/size-guide" },
@@ -50,7 +49,6 @@ const CUSTOMER_CARE_LINKS: FooterLink[] = [
 
 const INFORMATION_LINKS: FooterLink[] = [
   { label: "Our Story", href: ROUTES.ourStory },
-  { label: "About House of Nooranaa", href: ROUTES.ourStory },
   { label: "Privacy Policy", href: "/privacy-policy" },
   { label: "Terms & Conditions", href: "/terms" },
   { label: "Shipping Policy", href: "/shipping" },

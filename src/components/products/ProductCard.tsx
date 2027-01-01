@@ -148,7 +148,7 @@ export function ProductCard({ product }: { product: Product }) {
           <button
             type="button"
             onClick={handleAddToBag}
-            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-espresso px-4 text-[10px] font-semibold tracking-[0.14em] text-espresso uppercase transition-colors duration-300 hover:bg-espresso hover:text-ivory"
+            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-espresso px-4 text-[10px] font-semibold tracking-[0.14em] text-ivory uppercase transition-colors duration-300 hover:bg-bronze"
           >
             <ShoppingBag
               className="size-3.5"

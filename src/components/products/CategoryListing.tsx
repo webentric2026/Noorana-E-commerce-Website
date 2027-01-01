@@ -6,6 +6,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ChevronRight, SlidersHorizontal, X } from "lucide-react";
 import {
   ALL_PRODUCTS_META,
+  BEST_SELLERS_META,
   CATEGORY_META,
   CATEGORY_SLUGS,
   OCCASION_TIERS,
@@ -24,7 +25,7 @@ import {
 import { ROUTES } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
-type ListingSlug = MainCategory | "all";
+type ListingSlug = MainCategory | "all" | "best-sellers";
 type SortKey =
   | "recommended"
   | "newest"
@@ -102,7 +103,12 @@ export function CategoryListing({
   initialSubcategory?: string;
 }) {
   const isAll = slug === "all";
-  const meta = isAll ? ALL_PRODUCTS_META : CATEGORY_META[slug];
+  const isBestSellers = slug === "best-sellers";
+  const meta = isBestSellers
+    ? BEST_SELLERS_META
+    : isAll
+      ? ALL_PRODUCTS_META
+      : CATEGORY_META[slug];
 
   const [filters, setFilters] = useState<ProductFilterState>(() => ({
     ...EMPTY_FILTERS,
@@ -114,10 +120,12 @@ export function CategoryListing({
 
   const baseProducts = useMemo(
     () =>
-      isAll
-        ? PRODUCTS
-        : PRODUCTS.filter((product) => product.mainCategory === slug),
-    [isAll, slug],
+      isBestSellers
+        ? PRODUCTS.filter((product) => product.isBestSeller)
+        : isAll
+          ? PRODUCTS
+          : PRODUCTS.filter((product) => product.mainCategory === slug),
+    [isAll, isBestSellers, slug],
   );
 
   const priceBounds = useMemo(() => {
@@ -147,7 +155,7 @@ export function CategoryListing({
   const filtered = useMemo(() => {
     return baseProducts.filter((product) => {
       if (
-        isAll &&
+        (isAll || isBestSellers) &&
         filters.categories.length > 0 &&
         !filters.categories.includes(product.mainCategory)
       ) {
@@ -191,7 +199,7 @@ export function CategoryListing({
       }
       return true;
     });
-  }, [baseProducts, filters, isAll]);
+  }, [baseProducts, filters, isAll, isBestSellers]);
 
   const isEmptyCatalogue = baseProducts.length === 0;
 
@@ -217,7 +225,7 @@ export function CategoryListing({
   };
 
   const chips: { key: string; label: string; remove: () => void }[] = [
-    ...(isAll
+    ...(isAll || isBestSellers
       ? filters.categories.map((categorySlug) => ({
           key: `cat-${categorySlug}`,
           label:
@@ -283,18 +291,32 @@ export function CategoryListing({
       filters={filters}
       onChange={updateFilters}
       onClearAll={clearAll}
-      showCategory={isAll}
+      showCategory={isAll || isBestSellers}
       categoryOptions={CATEGORY_SLUGS.map((s) => ({
         slug: s,
         label: CATEGORY_META[s].label,
       }))}
-      subcategoryOptions={isAll ? [] : CATEGORY_META[slug].subcategories}
+      subcategoryOptions={
+        isBestSellers
+          ? CATEGORY_SLUGS.flatMap(
+              (s) => CATEGORY_META[s].subcategories,
+            ).filter((sub) =>
+              baseProducts.some((p) => p.subcategory === sub.slug),
+            )
+          : isAll
+            ? []
+            : CATEGORY_META[slug].subcategories
+      }
       occasionOptions={
-        isAll
-          ? Object.entries(OCCASION_TIERS).map(([value, label]) => ({
-              value,
-              label,
-            }))
+        isAll || isBestSellers
+          ? Object.entries(OCCASION_TIERS)
+              .filter(([value]) =>
+                baseProducts.some((p) => p.occasionTier === value),
+              )
+              .map(([value, label]) => ({
+                value,
+                label,
+              }))
           : []
       }
       styleOptions={styleOptions}
@@ -342,8 +364,18 @@ export function CategoryListing({
       </nav>
 
       {/* Category introduction */}
-      <header className="mt-6 max-w-[620px]">
-        <h1 className="font-display text-[44px] leading-[1.05] text-espresso lg:text-[54px]">
+      <header
+        className={cn(
+          "mt-6 max-w-[620px]",
+          isBestSellers && "mx-auto mt-8 max-w-[640px] text-center",
+        )}
+      >
+        {isBestSellers && (
+          <p className="text-[11px] font-medium tracking-[0.24em] text-bronze uppercase">
+            {BEST_SELLERS_META.eyebrow}
+          </p>
+        )}
+        <h1 className="mt-3 font-display text-[44px] leading-[1.05] text-espresso lg:text-[54px]">
           {meta.heading}
         </h1>
         <p className="mt-3 text-[13.5px] leading-[1.8] text-espresso/75">
@@ -372,12 +404,14 @@ export function CategoryListing({
           {isEmptyCatalogue ? (
             <div className="rounded-2xl border border-champagne/70 bg-beige/40 px-6 py-16 text-center">
               <p className="font-display text-3xl text-espresso">
-                {meta.label}, coming soon.
+                {isBestSellers
+                  ? "Nothing Here Just Yet."
+                  : `${meta.label}, coming soon.`}
               </p>
               <p className="mx-auto mt-3 max-w-md text-[13.5px] leading-relaxed text-espresso/75">
-                Standalone {meta.label.toLowerCase()} are not part of the launch
-                catalogue yet — our festive necklace sets include matching
-                earrings. Explore the complete collection in the meantime.
+                {isBestSellers
+                  ? "Our Best Sellers are being curated. Explore the complete collection to discover something you love."
+                  : `Standalone ${meta.label.toLowerCase()} are not part of the launch catalogue yet — our festive necklace sets include matching earrings. Explore the complete collection in the meantime.`}
               </p>
               <Link
                 href="/collections/all"
@@ -388,6 +422,17 @@ export function CategoryListing({
             </div>
           ) : (
             <>
+              {isBestSellers && (
+                <div className="mb-8">
+                  <p className="text-[11px] font-medium tracking-[0.24em] text-bronze uppercase">
+                    The Most Loved Pieces
+                  </p>
+                  <p className="mt-2 font-display text-[22px] text-espresso/80 italic">
+                    Explore jewellery worth coming back to.
+                  </p>
+                </div>
+              )}
+
               {/* Toolbar */}
               <div className="sticky top-16 z-30 -mx-2 flex flex-wrap items-center justify-between gap-3 border-b border-champagne/60 bg-ivory/90 px-2 pt-3 pb-4 backdrop-blur-md md:top-[108px] lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:pt-0 lg:backdrop-blur-none">
                 <div className="flex flex-wrap items-center gap-2">
@@ -452,7 +497,9 @@ export function CategoryListing({
                   >
                     {SORT_OPTIONS.map((option) => (
                       <option key={option.value} value={option.value}>
-                        {option.label}
+                        {isBestSellers && option.value === "recommended"
+                          ? "Featured"
+                          : option.label}
                       </option>
                     ))}
                   </select>

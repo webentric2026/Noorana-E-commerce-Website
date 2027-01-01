@@ -4,9 +4,9 @@ import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
-import necklaceImage from "@/assets/products/product-1/1.png";
-import earringsImage from "@/assets/products/product-4/2.png";
-import nathImage from "@/assets/products/marathi-naths/IMG_1601.JPG.jpeg";
+import necklaceImage from "@/assets/necklaces-category.png";
+import earringsImage from "@/assets/earrings-category.png";
+import nathImage from "@/assets/nose-jewellary-category.png";
 
 interface CategoryCard {
   label: string;
@@ -16,28 +16,29 @@ interface CategoryCard {
   position: string;
 }
 
-// Launch categories only, with client product photography.
+// Launch categories only, using the dedicated category images
+// (src/assets/*-category.png) supplied for this section.
 const CATEGORIES: CategoryCard[] = [
   {
     label: "Necklaces",
     href: "/collections/necklaces",
     image: necklaceImage,
-    alt: "Woman wearing a wide gold-tone temple necklace set with matching earrings",
-    position: "object-[50%_45%]",
+    alt: "Gold floral necklace with clear stones and pearl drops on a beige background",
+    position: "object-[50%_50%]",
   },
   {
     label: "Earrings",
     href: "/collections/earrings",
     image: earringsImage,
-    alt: "Pair of gold-tone arch earrings with green enamel panels and dangling beads",
+    alt: "Crystal leaf drop earrings and enamel jhumka earrings with pearl drops on a beige pedestal",
     position: "object-[50%_50%]",
   },
   {
     label: "Nose Jewelry",
     href: "/collections/nose-jewelry",
     image: nathImage,
-    alt: "Peacock Marathi nath nose ring with ruby-tone stones and pearls",
-    position: "object-[50%_50%]",
+    alt: "Floral gold nath nose ring with clear and ruby-tone stones, pearl drops and a pearl chain on a beige background",
+    position: "object-[50%_45%]",
   },
 ];
 
@@ -79,12 +80,12 @@ export function ShopByCategory() {
           tabIndex={0}
           aria-label="Jewellery categories — scroll horizontally"
           data-lenis-prevent
-          className="mt-10 flex [scrollbar-width:none] gap-4 overflow-x-auto pb-2 lg:grid lg:grid-cols-3 lg:gap-5 lg:overflow-visible lg:pb-0 [&::-webkit-scrollbar]:hidden"
+          className="mx-auto mt-10 flex w-full [scrollbar-width:none] gap-4 overflow-x-auto pb-2 lg:grid lg:w-[75%] lg:grid-cols-3 lg:gap-5 lg:overflow-visible lg:pb-0 [&::-webkit-scrollbar]:hidden"
         >
           {CATEGORIES.map((category) => (
             <li
               key={category.label}
-              className="w-[240px] shrink-0 snap-start lg:w-auto"
+              className="w-[180px] shrink-0 snap-start lg:w-auto"
             >
               <Link
                 href={category.href}
@@ -95,7 +96,7 @@ export function ShopByCategory() {
                   alt={category.alt}
                   fill
                   quality={88}
-                  sizes="(max-width: 767px) 240px, (max-width: 1023px) 240px, 20vw"
+                  sizes="(max-width: 1023px) 180px, 25vw"
                   className={`object-cover ${category.position} transition-transform duration-700 ease-out group-hover:scale-[1.03]`}
                 />
                 <span className="absolute bottom-3 left-3 z-10 rounded-full bg-espresso px-3.5 py-1.5 text-[10px] font-medium tracking-[0.12em] text-ivory uppercase">

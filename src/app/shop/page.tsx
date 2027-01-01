@@ -1,20 +1,6 @@
-import type { Metadata } from "next";
-import { SimplePage, EmptyState } from "@/components/SimplePage";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "All Jewellery",
-  description: "Browse all jewellery by House of Nooranaa.",
-};
-
+/** Legacy shop entry point — the full catalogue lives at /collections/all. */
 export default function ShopPage() {
-  return (
-    <SimplePage title="All Jewellery" eyebrow="Shop">
-      <EmptyState>
-        <p>No products are available to view yet.</p>
-        <p className="text-sm text-bronze">
-          Products will appear here once the catalogue is added.
-        </p>
-      </EmptyState>
-    </SimplePage>
-  );
+  redirect("/collections/all");
 }

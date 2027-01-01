@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SimplePage, EmptyState } from "@/components/SimplePage";
@@ -10,8 +11,10 @@ import {
 } from "@/components/collections/TierCollectionPage";
 import {
   ALL_PRODUCTS_META,
+  BEST_SELLERS_META,
   CATEGORY_META,
   CATEGORY_SLUGS,
+  getBestSellers,
   type MainCategory,
 } from "@/data/products";
 import { COLLECTION_BY_SLUG } from "@/lib/navigation";
@@ -26,6 +29,7 @@ export function generateStaticParams() {
     ...[...COLLECTION_BY_SLUG.keys()].map((slug) => ({ slug })),
     ...CATEGORY_SLUGS.map((slug) => ({ slug })),
     { slug: "all" },
+    { slug: "best-sellers" },
     { slug: "festive-wedding-wear" },
   ];
 }
@@ -94,6 +98,13 @@ export async function generateMetadata({
       alternates: { canonical: "/collections/all" },
     };
   }
+  if (slug === "best-sellers") {
+    return {
+      title: { absolute: BEST_SELLERS_META.seoTitle },
+      description: BEST_SELLERS_META.seoDescription,
+      alternates: { canonical: "/collections/best-sellers" },
+    };
+  }
   if (isCategorySlug(slug)) {
     const meta = CATEGORY_META[slug];
     return {
@@ -116,6 +127,65 @@ async function CollectionContent({ params, searchParams }: PageProps) {
 
   if (isTierSlug(slug)) {
     return <TierCollectionPage slug={slug} />;
+  }
+
+  if (slug === "best-sellers") {
+    const breadcrumbJsonLd = {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: "/" },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Jewellery",
+          item: "/collections/all",
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: "Best Sellers",
+          item: "/collections/best-sellers",
+        },
+      ],
+    };
+    const itemListJsonLd = {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      name: "Best Sellers",
+      itemListElement: getBestSellers().map((product, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: product.name,
+        url: `/products/${product.slug}`,
+      })),
+    };
+    return (
+      <>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
+        />
+        <CategoryListing slug="best-sellers" />
+        <div className="mx-auto w-full max-w-[640px] px-5 pb-16 text-center sm:px-8 lg:pb-20">
+          <div className="border-t border-champagne/60 pt-10">
+            <p className="font-display text-[26px] text-espresso italic">
+              Every favourite tells a story.
+            </p>
+            <p className="mt-2 text-[13px] text-espresso/75">
+              Find the pieces that feel like you.
+            </p>
+            <p className="mt-4 text-[10px] font-medium tracking-[0.24em] text-bronze uppercase">
+              House of Nooranaa · Khud Ki Pehchaan
+            </p>
+          </div>
+        </div>
+      </>
+    );
   }
 
   if (slug === "all" || isCategorySlug(slug)) {
@@ -176,9 +246,21 @@ async function CollectionContent({ params, searchParams }: PageProps) {
   return (
     <SimplePage title={collection.label} eyebrow="Collection">
       <EmptyState>
-        <p>No pieces are available to view in this collection yet.</p>
+        <p>
+          This {collection.label} is being curated and will appear here soon.
+        </p>
         <p className="text-sm text-bronze">
-          Products will appear here once this collection is populated.
+          Demo information: collections are introduced gradually as new pieces
+          join the House of Nooranaa catalogue. In the meantime, explore the
+          complete collection below.
+        </p>
+        <p className="pt-2">
+          <Link
+            href="/collections/all"
+            className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-espresso px-8 py-3.5 text-[11px] font-medium tracking-[0.08em] text-ivory uppercase transition-colors duration-300 hover:bg-bronze"
+          >
+            Explore All Jewellery
+          </Link>
         </p>
       </EmptyState>
     </SimplePage>

@@ -1254,7 +1254,17 @@ and earlier sections disagree, this record describes what is built.
   exist as honest placeholders pending business-supplied text — no
   policy details are invented.
 - Payment gateway integration and supported methods (none displayed in
-  the footer until a gateway is live).
+  the footer until a gateway is live). The guest checkout journey
+  (`/cart`, `/checkout/information|shipping|payment`,
+  `/order-confirmation/[orderId]`, `/track-order`) is implemented as a
+  frontend demo (development-only or `NEXT_PUBLIC_DEMO_CHECKOUT=true`):
+  demo shipping charges, simulated Razorpay (India) / PayPal
+  (international) outcomes, and browser-only demo orders with
+  token-based guest tracking. Production still requires Supabase Edge
+  Functions for authoritative pricing, order creation, payment
+  initiation/verification/webhooks and protected order lookup, plus
+  confirmed shipping rules — the payment page shows an honest
+  "not available yet" state until then and never fakes success.
 - Contact form delivery: the form posts to the Supabase Edge Function
   `contact-enquiry` (`supabase/functions/contact-enquiry/`), which
   validates server-side but returns 501 until an email provider is
@@ -1262,14 +1272,38 @@ and earlier sections disagree, this record describes what is built.
   direct email/phone fallback) and never fakes success. Deploy the
   function and set `NEXT_PUBLIC_SUPABASE_URL` /
   `NEXT_PUBLIC_SUPABASE_ANON_KEY` (see `.env.example`) to go live.
+- Supabase Auth configuration: `/login`, `/signup`,
+  `/forgot-password`, `/auth/reset-password` and `/account` are
+  implemented against the single browser client in
+  `src/lib/supabase/client.ts` (email/password only; no Google/social
+  provider is configured, so none is shown). Until the env vars above
+  are set in a real Supabase project — with email confirmation
+  templates and this site's `/auth/reset-password` + `/login` redirect
+  URLs allowlisted in the dashboard — the forms validate locally and
+  then honestly report that accounts are not available yet. Full name
+  is stored in Supabase Auth user metadata (`full_name`) at signup; no
+  separate profile table is written by the frontend. When Supabase is
+  not configured, a clearly-labelled frontend demo auth mode
+  (`src/lib/demoAuth.ts`, browser-local hashed demo accounts, enabled
+  in development / when unconfigured / via `NEXT_PUBLIC_DEMO_AUTH`)
+  powers login, signup, password reset and the account dashboard for
+  local testing — demo sessions never sync or imply real accounts.
+  The account dashboard (`/account` overview/orders/addresses/wishlist/profile/
+  settings, initials-based identity, no profile photos) is implemented
+  against that Auth session; saved addresses and order history still
+  rely on browser-persisted demo stores until `addresses`/`orders`
+  tables with RLS policies exist — profile name/phone and password
+  changes go through Supabase Auth (`updateUser`) once configured.
 - Catalogue confirmation for Categories/Collections/Zodiac/Best
   Sellers destinations (routes exist with honest empty states).
 - Verified prices, materials, inventory, creation dates and confirmed
-  product names for the 15 launch entries in `src/data/products.ts`
-  (7 festive/bridal necklace sets, 3 standalone earring pairs from the
-  dedicated earrings photographs in the set folders — all under
-  Jhumkis & Jhumkas; Ear Cuffs & Bugadi and Studs have no supplied
-  designs yet — and 5 Marathi Naths; `priceINR` values are MOCK
+  product names for the 18 launch entries in `src/data/products.ts`
+  (7 festive/bridal necklace sets, 6 standalone earring pairs split
+  from the sets — Products 2–4 from their dedicated earrings
+  photographs, Product 1/5/6/7 from worn/flat set views, with the
+  shared Product 5/6 design listed once — all under Jhumkis & Jhumkas;
+  Ear Cuffs & Bugadi and Studs have no supplied designs yet — and
+  5 Marathi Naths; `priceINR` values are MOCK
   placeholders for design/testing, to be replaced with verified
   business pricing before launch).
 - Clean replacements if `hero_images/3.jpg` is to be used

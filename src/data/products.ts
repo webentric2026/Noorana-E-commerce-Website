@@ -167,6 +167,28 @@ export const ALL_PRODUCTS_META = {
     "Explore the complete jewellery collection at House of Nooranaa. Shop necklaces, earrings and nose jewellery designed to complement your style.",
 };
 
+/**
+ * Mock-curated Best Sellers selection for frontend testing: products
+ * flagged `isBestSeller` below. No sales data exists yet — replace
+ * with a sales-based ranking (paid orders via Supabase) when order
+ * history is available; never present this as measured popularity.
+ */
+export const BEST_SELLERS_META = {
+  slug: "best-sellers" as const,
+  label: "Best Sellers",
+  heading: "Best Sellers",
+  eyebrow: "The Nooranaa Favourites",
+  description:
+    "Discover the pieces that have captured hearts. Explore our most-loved jewellery, thoughtfully chosen by customers who appreciate timeless Indian elegance.",
+  seoTitle: "Best Sellers | House of Nooranaa",
+  seoDescription:
+    "Discover the best-selling jewellery from House of Nooranaa. Explore customer favourites and timeless Indian jewellery designed for your special moments.",
+};
+
+export function getBestSellers(): Product[] {
+  return PRODUCTS.filter((product) => product.isBestSeller);
+}
+
 export const CATEGORY_SLUGS = Object.keys(CATEGORY_META) as MainCategory[];
 
 // MOCK PRICES: every priceINR below is a placeholder figure for
@@ -206,13 +228,14 @@ export const PRODUCTS: Product[] = [
     occasionTier: "festive",
     priceINR: 1499,
     compareAtPriceINR: null,
-    images: [product2a, product2c, product2d],
+    images: [product2a, product2b, product2c, product2d],
     colours: ["Gold", "Multicolour"],
     styles: ["Traditional", "Festive"],
     createdAt: null,
   },
   {
     id: "product-3",
+    isBestSeller: true,
     slug: "square-motif-choker-necklace-set",
     name: "Square Motif Choker Necklace Set",
     description:
@@ -223,7 +246,7 @@ export const PRODUCTS: Product[] = [
     occasionTier: "festive",
     priceINR: 1999,
     compareAtPriceINR: null,
-    images: [product3a, product3c, product3d],
+    images: [product3a, product3b, product3c, product3d],
     colours: ["Gold", "Multicolour"],
     styles: ["Traditional", "Festive", "Statement"],
     createdAt: null,
@@ -240,7 +263,7 @@ export const PRODUCTS: Product[] = [
     occasionTier: "festive",
     priceINR: 1799,
     compareAtPriceINR: null,
-    images: [product4a, product4c, product4d],
+    images: [product4a, product4b, product4c, product4d],
     colours: ["Gold", "Multicolour"],
     styles: ["Traditional", "Festive"],
     createdAt: null,
@@ -248,6 +271,7 @@ export const PRODUCTS: Product[] = [
   // Festive & Wedding Wear — Tier 2: Semi-Bridal & Bridesmaid (products 5–6)
   {
     id: "product-5",
+    isBestSeller: true,
     slug: "pearl-beaded-pendant-necklace-set",
     name: "Pearl Beaded Pendant Necklace Set",
     description:
@@ -283,6 +307,7 @@ export const PRODUCTS: Product[] = [
   // Festive & Wedding Wear — Tier 3: Bridal / Bride Only (product 7, hero)
   {
     id: "product-7",
+    isBestSeller: true,
     slug: "elephant-choker-bridal-set",
     name: "Elephant Choker Bridal Set",
     description:
@@ -299,57 +324,122 @@ export const PRODUCTS: Product[] = [
     styles: ["Traditional", "Festive", "Statement"],
     createdAt: null,
   },
-  // Earrings — standalone pairs photographed on their own in the set
-  // folders (gallery holds only the dedicated earrings photograph). All three
-  // are traditional dangler styles, catalogued under Jhumkis & Jhumkas;
-  // no Ear Cuffs & Bugadi or Studs designs were supplied.
+  // Earrings — the matching earrings from each necklace set, listed
+  // standalone in the Earrings section (dedicated earrings photo first
+  // where one exists; otherwise the clearest worn/flat view). Products
+  // 5 and 6 share one earring design, so it appears once with views
+  // from both sets. All are traditional dangler styles, catalogued
+  // under Jhumkis & Jhumkas; no Ear Cuffs & Bugadi or Studs designs
+  // were supplied.
+  {
+    id: "product-1-earrings",
+    slug: "temple-oval-drop-earrings",
+    name: "Temple Oval Drop Earrings",
+    description:
+      "Gold-tone oval drop earrings with green centres, pearl borders, ruby-tone floral tops and bead-cluster drops. Additional views show the earrings with their matching necklace set.",
+    mainCategory: "earrings",
+    subcategory: "jhumkis-jhumkas",
+    occasionCollection: "festive-wedding-wear",
+    occasionTier: "festive",
+    // MOCK PRICE — placeholder only, replace before launch.
+    priceINR: 999,
+    compareAtPriceINR: null,
+    images: [product1a, product1c, product1b],
+    imageScale: 1.3,
+    imageOrigin: "50% 28%",
+    colours: ["Gold", "Multicolour"],
+    styles: ["Traditional", "Festive"],
+    createdAt: null,
+  },
   {
     id: "product-2-earrings",
     slug: "floral-chandbali-drop-earrings",
     name: "Floral Chandbali Drop Earrings",
     description:
-      "Gold-tone floral drop earrings with green and ruby-tone stones, a ruby teardrop and hanging bead clusters.",
+      "Gold-tone floral drop earrings with green and ruby-tone stones, a ruby teardrop and hanging bead clusters. Additional views show the earrings with their matching necklace set.",
     mainCategory: "earrings",
     subcategory: "jhumkis-jhumkas",
     occasionCollection: "festive-wedding-wear",
     occasionTier: "festive",
     priceINR: 799,
     compareAtPriceINR: null,
-    images: [product2b],
+    images: [product2b, product2a, product2c, product2d],
     colours: ["Gold", "Multicolour"],
     styles: ["Traditional", "Festive"],
     createdAt: null,
   },
   {
     id: "product-3-earrings",
+    isBestSeller: true,
     slug: "floral-dome-jhumka-earrings",
     name: "Floral Dome Jhumka Earrings",
     description:
-      "Gold-tone jhumka earrings with floral tops, green and ruby-tone stones and dome bells with bead drops.",
+      "Gold-tone jhumka earrings with floral tops, green and ruby-tone stones and dome bells with bead drops. Additional views show the earrings with their matching choker set.",
     mainCategory: "earrings",
     subcategory: "jhumkis-jhumkas",
     occasionCollection: "festive-wedding-wear",
     occasionTier: "festive",
     priceINR: 899,
     compareAtPriceINR: null,
-    images: [product3b],
+    images: [product3b, product3a, product3c],
     colours: ["Gold", "Multicolour"],
     styles: ["Traditional", "Festive"],
     createdAt: null,
   },
   {
     id: "product-4-earrings",
+    isBestSeller: true,
     slug: "green-enamel-arch-drop-earrings",
     name: "Green Enamel Arch Drop Earrings",
     description:
-      "Gold-tone drop earrings with round ruby-centred tops, green enamel arch panels and dangling bead clusters.",
+      "Gold-tone drop earrings with round ruby-centred tops, green enamel arch panels and dangling bead clusters. Additional views show the earrings with their matching necklace set.",
     mainCategory: "earrings",
     subcategory: "jhumkis-jhumkas",
     occasionCollection: "festive-wedding-wear",
     occasionTier: "festive",
     priceINR: 999,
     compareAtPriceINR: null,
-    images: [product4b],
+    images: [product4b, product4a, product4c, product4d],
+    colours: ["Gold", "Multicolour"],
+    styles: ["Traditional", "Festive"],
+    createdAt: null,
+  },
+  {
+    id: "product-5-6-earrings",
+    slug: "floral-filigree-jhumka-earrings",
+    name: "Floral Filigree Jhumka Earrings",
+    description:
+      "Gold-tone jhumka earrings with floral tops, green and ruby-tone stones, filigree dome bells and ball drops. Additional views show the earrings with their matching necklace sets.",
+    mainCategory: "earrings",
+    subcategory: "jhumkis-jhumkas",
+    occasionCollection: "festive-wedding-wear",
+    occasionTier: "semi-bridal",
+    // MOCK PRICE — placeholder only, replace before launch.
+    priceINR: 1099,
+    compareAtPriceINR: null,
+    images: [product5c, product6a, product5a, product6b],
+    imageScale: 1.7,
+    imageOrigin: "10% 28%",
+    colours: ["Gold", "Multicolour"],
+    styles: ["Traditional", "Festive"],
+    createdAt: null,
+  },
+  {
+    id: "product-7-earrings",
+    slug: "green-diamond-pearl-drop-earrings",
+    name: "Green Diamond Pearl Drop Earrings",
+    description:
+      "Gold-tone bridal drop earrings with green diamond-shaped centres, pearl borders, floral ruby-tone tops and pearl drops. Additional views show the earrings with the bridal choker set.",
+    mainCategory: "earrings",
+    subcategory: "jhumkis-jhumkas",
+    occasionCollection: "festive-wedding-wear",
+    occasionTier: "bridal",
+    // MOCK PRICE — placeholder only, replace before launch.
+    priceINR: 1299,
+    compareAtPriceINR: null,
+    images: [product7a, product7c, product7d],
+    imageScale: 1.15,
+    imageOrigin: "50% 36%",
     colours: ["Gold", "Multicolour"],
     styles: ["Traditional", "Festive"],
     createdAt: null,
@@ -357,6 +447,7 @@ export const PRODUCTS: Product[] = [
   // Nose Jewelry — Marathi Naths (five designs, flat + worn views each)
   {
     id: "nath-peacock",
+    isBestSeller: true,
     slug: "peacock-marathi-nath",
     name: "Peacock Marathi Nath",
     description:
@@ -433,6 +524,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "nath-fish",
+    isBestSeller: true,
     slug: "fish-marathi-nath",
     name: "Fish Marathi Nath",
     description:

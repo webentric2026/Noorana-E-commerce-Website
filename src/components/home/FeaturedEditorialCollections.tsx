@@ -3,17 +3,16 @@
 import { useState } from "react";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import festiveImage from "@/assets/products/product-2/1.png";
-import semiBridalImage from "@/assets/products/product-5/1.png";
-import bridalDetailImage from "@/assets/products/product-7/2.png";
-import bridalHeroImage from "@/assets/products/product-7/1.png";
-import { getProductBySlug } from "@/data/products";
+import traditionImage from "@/assets/products/product-4/3.png";
+import expressImage from "@/assets/products/product-5/1.png";
+import memorableImage from "@/assets/products/product-7/1.png";
 
 interface EditorialCollection {
   title: string;
   description: string;
+  cta: string;
   href: string;
   image: StaticImageData;
   alt: string;
@@ -23,42 +22,45 @@ interface EditorialCollection {
   theme: "light" | "dark";
 }
 
-// The three occasion tiers of Festive & Wedding Wear, each linking to
-// the collection page (bridal banner to the hero product itself).
+// The three brand ideas of Made to Be Yours — tradition, personal
+// expression and memorable moments. Cards link to the Our Story page
+// or the complete catalogue; occasion shopping lives in the separate
+// Explore Our Collections section above.
 const COLLECTIONS: EditorialCollection[] = [
   {
-    title: "Festive & Wedding Wear",
+    title: "Celebrate Tradition",
     description:
-      "Light to statement festive pieces for festivals, family functions, wedding guests and special occasions.",
-    href: "/collections/festive-wedding-wear",
-    image: festiveImage,
-    alt: "Woman wearing a gold temple necklace set with green centrepiece and matching earrings",
-    position: "object-[50%_42%]",
-    theme: "light",
-  },
-  {
-    title: "Semi-Bridal & Bridesmaid",
-    description:
-      "Elevated occasion wear for bridesmaids, engagements and pre-wedding celebrations.",
-    href: "/collections/festive-wedding-wear#semi-bridal",
-    image: semiBridalImage,
-    alt: "Woman wearing a multi-strand pearl and bead necklace with a large oval pendant and jhumka earrings",
-    position: "object-[50%_42%]",
-    theme: "light",
-  },
-  {
-    title: "Bridal / Bride Only",
-    description:
-      "The elephant choker bridal set with maang tikka — made for the bride's most special moments.",
-    href: "/products/elephant-choker-bridal-set",
-    image: bridalDetailImage,
-    alt: "Close-up of the elephant motif gold-tone bridal choker set on deep red velvet",
+      "Rooted in the beauty of Indian aesthetics, our jewellery celebrates the traditions, artistry and timeless elegance that make every piece special.",
+    cta: "Explore the Story",
+    href: "/our-story",
+    image: traditionImage,
+    alt: "Close-up of a gold-tone fan-shaped temple pendant necklace with ruby-tone stones and bead drops",
     position: "object-[50%_45%]",
     theme: "light",
   },
+  {
+    title: "Express Yourself",
+    description:
+      "Your style is your signature. Discover jewellery that lets you express your individuality and wear what feels uniquely you.",
+    cta: "Find Your Style",
+    href: "/collections/all",
+    image: expressImage,
+    alt: "Woman wearing a multi-strand pearl and bead necklace with a large oval pendant and jhumka earrings against an ivory saree",
+    position: "object-[50%_38%]",
+    theme: "light",
+  },
+  {
+    title: "Make It Memorable",
+    description:
+      "From meaningful celebrations to unforgettable milestones, let jewellery become part of the moments you cherish forever.",
+    cta: "Explore Jewellery",
+    href: "/collections/all",
+    image: memorableImage,
+    alt: "Bride wearing elaborate gold-tone bridal jewellery with matching earrings and a maang tikka",
+    position: "object-[50%_32%]",
+    theme: "light",
+  },
 ];
-
-const bridalProduct = getProductBySlug("elephant-choker-bridal-set");
 
 /**
  * Single editorial banner. On mobile/tablet only the collection heading
@@ -75,16 +77,17 @@ function EditorialBanner({
   index: number;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const reduceMotion = useReducedMotion();
   const dark = collection.theme === "dark";
 
   return (
     <motion.li
-      initial={{ opacity: 0, y: 20 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{
         duration: 0.8,
-        delay: index * 0.12,
+        delay: reduceMotion ? 0 : index * 0.12,
         ease: "easeOut",
       }}
       className="w-full shrink-0 snap-start md:w-[340px] lg:w-auto"
@@ -96,7 +99,7 @@ function EditorialBanner({
           fill
           quality={88}
           sizes="(max-width: 767px) 100vw, (max-width: 1023px) 340px, 400px"
-          className={`object-cover ${collection.position} transition-transform duration-700 ease-out group-focus-within:scale-[1.03] group-hover:scale-[1.03]`}
+          className={`object-cover ${collection.position} transition-transform duration-700 ease-out group-focus-within:scale-[1.03] motion-safe:group-hover:scale-[1.03]`}
         />
 
         {/* Frosted copy panel; fades out on hover (desktop) so the full
@@ -167,7 +170,7 @@ function EditorialBanner({
                   {collection.description}
                 </p>
                 <span className="mt-4 inline-flex items-center justify-center rounded-full bg-ivory px-5 py-2.5 text-[10px] font-semibold tracking-[0.12em] text-espresso uppercase shadow-sm">
-                  Explore Collection
+                  {collection.cta}
                 </span>
               </div>
             </div>
@@ -176,7 +179,7 @@ function EditorialBanner({
 
         <Link
           href={collection.href}
-          aria-label={`Explore ${collection.title}`}
+          aria-label={`${collection.cta}: ${collection.title}`}
           className="absolute inset-0 z-10"
         />
       </article>
@@ -185,10 +188,11 @@ function EditorialBanner({
 }
 
 /**
- * "Go on. Indulge." — three editorial collection banners with full-bleed
- * campaign photography, bottom-aligned copy and individual CTAs.
- * Desktop: three equal banners in a row; tablet: horizontal scroll
- * row; mobile: stacked full-width columns.
+ * "Go on. Indulge." — brand storytelling: a philosophy split banner
+ * plus three editorial banners for the house ideas (Celebrate
+ * Tradition / Express Yourself / Make It Memorable) with bottom-aligned
+ * copy and individual CTAs. Desktop: three equal banners in a row;
+ * tablet: horizontal scroll row; mobile: stacked full-width columns.
  */
 export function FeaturedEditorialCollections() {
   return (
@@ -215,51 +219,42 @@ export function FeaturedEditorialCollections() {
           </h2>
         </motion.div>
 
-        {/* Bridal hero — product 7, the Festive & Wedding Wear hero set */}
-        {bridalProduct && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.8, delay: 0.1, ease: "easeOut" }}
-            className="mt-10 grid overflow-hidden rounded-xl lg:grid-cols-2"
-          >
-            <div className="relative aspect-[4/3] bg-beige lg:aspect-auto lg:h-full">
-              <Image
-                src={bridalHeroImage}
-                alt="Bride wearing the elephant choker bridal set with matching earrings and maang tikka"
-                fill
-                quality={90}
-                sizes="(max-width: 1023px) 100vw, 50vw"
-                className="object-cover object-[50%_35%]"
-              />
+        {/* Philosophy banner — centred brand text, no image */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.8, delay: 0.1, ease: "easeOut" }}
+          className="mt-10 overflow-hidden rounded-xl bg-espresso px-6 py-14 text-center lg:px-12 lg:py-20"
+        >
+          <div className="mx-auto max-w-[640px]">
+            <span className="inline-flex rounded-full border border-champagne/50 px-3.5 py-1.5 text-[10px] font-semibold tracking-[0.16em] text-champagne uppercase">
+              Our Philosophy
+            </span>
+            <h3 className="mt-5 font-display text-[36px] leading-[1.1] text-ivory lg:text-[44px]">
+              More Than Jewellery. A Part of Your Identity.
+            </h3>
+            <p className="mx-auto mt-4 max-w-[560px] text-[13.5px] leading-[1.85] text-champagne/90">
+              At House of Nooranaa, we believe jewellery is more than something
+              you wear. It&apos;s a reflection of who you are, a celebration of
+              your individuality and a part of the moments that make life
+              special.
+            </p>
+            <div className="mt-8">
+              <Link
+                href="/our-story"
+                className="inline-flex items-center justify-center rounded-full bg-ivory px-9 py-4 text-[11px] font-medium tracking-[0.14em] text-espresso uppercase transition-colors duration-300 hover:bg-champagne"
+              >
+                Discover Our Story
+              </Link>
             </div>
-            <div className="flex flex-col justify-center bg-espresso p-8 lg:p-12">
-              <span className="inline-flex w-fit rounded-full border border-satin-gold/60 px-3.5 py-1.5 text-[10px] font-semibold tracking-[0.16em] text-satin-gold uppercase">
-                Bridal Exclusive
-              </span>
-              <h3 className="mt-5 font-display text-[36px] leading-[1.1] text-ivory lg:text-[44px]">
-                {bridalProduct.name}
-              </h3>
-              <p className="mt-4 max-w-[440px] text-[13.5px] leading-[1.85] text-champagne/90">
-                {bridalProduct.description}
-              </p>
-              <div className="mt-8">
-                <Link
-                  href={`/products/${bridalProduct.slug}`}
-                  className="inline-flex items-center justify-center rounded-full bg-ivory px-9 py-4 text-[11px] font-medium tracking-[0.14em] text-espresso uppercase transition-colors duration-300 hover:bg-champagne"
-                >
-                  View the Bridal Set
-                </Link>
-              </div>
-            </div>
-          </motion.div>
-        )}
+          </div>
+        </motion.div>
 
         <ul
           data-lenis-prevent
           className="mt-10 grid grid-cols-1 gap-5 md:flex md:snap-x md:[scrollbar-width:none] md:gap-4 md:overflow-x-auto md:pb-2 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:pb-0 md:[&::-webkit-scrollbar]:hidden"
-          aria-label="Featured collections"
+          aria-label="Brand storytelling"
           tabIndex={0}
         >
           {COLLECTIONS.map((collection, index) => (

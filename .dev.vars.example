@@ -1,0 +1,5 @@
+# Local Cloudflare dev/preview variables (copy to .dev.vars — never commit .dev.vars)
+# Public Supabase values only; never put the service-role key here.
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+NEXT_PUBLIC_DEMO_AUTH=

@@ -19,6 +19,7 @@ interface ShopState {
   cartOpen: boolean;
   addToCart: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
   removeFromCart: (id: string) => void;
+  clearCart: () => void;
   setCartQuantity: (id: string, quantity: number) => void;
   toggleWishlist: (productId: string) => void;
   setCartOpen: (open: boolean) => void;
@@ -48,6 +49,7 @@ export const useShopStore = create<ShopState>()(
         set((state) => ({
           cartItems: state.cartItems.filter((i) => i.id !== id),
         })),
+      clearCart: () => set({ cartItems: [] }),
       setCartQuantity: (id, quantity) =>
         set((state) => ({
           cartItems: state.cartItems.map((i) =>
